@@ -12,6 +12,7 @@ public class Store extends PanacheEntity {
   @Column(length = 40, unique = true)
   public String name;
 
+  @Column(name = "quantity_products_in_stock", nullable = false)
   public int quantityProductsInStock;
 
   public Store() {}
