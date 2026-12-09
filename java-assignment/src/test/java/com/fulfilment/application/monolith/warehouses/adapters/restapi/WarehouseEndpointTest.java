@@ -114,8 +114,7 @@ public class WarehouseEndpointTest {
 
   @Test
   public void archivesAWarehouse() {
-    String id =
-        create("MWH.300", "EINDHOVEN-001", 30, 5).statusCode(200).extract().path("id");
+    String id = create("MWH.300", "EINDHOVEN-001", 30, 5).statusCode(200).extract().path("id");
 
     given().when().delete(PATH + "/" + id).then().statusCode(204);
 
@@ -135,7 +134,8 @@ public class WarehouseEndpointTest {
         .post(PATH + "/MWH.023/replacement")
         .then()
         .statusCode(200)
-        .body("businessUnitCode", equalTo("MWH.023"), "capacity", equalTo(35), "stock", equalTo(27));
+        .body(
+            "businessUnitCode", equalTo("MWH.023"), "capacity", equalTo(35), "stock", equalTo(27));
 
     // exactly one active MWH.023 remains in the list, with the new capacity
     given()

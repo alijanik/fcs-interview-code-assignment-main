@@ -54,7 +54,8 @@ public class FulfillmentResource {
     }
 
     if (Store.findById(request.storeId) == null) {
-      throw new WebApplicationException("Store with id of " + request.storeId + " does not exist.", 404);
+      throw new WebApplicationException(
+          "Store with id of " + request.storeId + " does not exist.", 404);
     }
     if (productRepository.findById(request.productId) == null) {
       throw new WebApplicationException(
@@ -62,7 +63,9 @@ public class FulfillmentResource {
     }
     if (warehouseRepository.findByBusinessUnitCode(request.warehouseBusinessUnitCode) == null) {
       throw new WebApplicationException(
-          "No active warehouse with business unit code '" + request.warehouseBusinessUnitCode + "'.",
+          "No active warehouse with business unit code '"
+              + request.warehouseBusinessUnitCode
+              + "'.",
           404);
     }
 

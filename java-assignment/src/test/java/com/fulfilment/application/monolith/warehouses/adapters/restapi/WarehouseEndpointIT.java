@@ -22,7 +22,8 @@ public class WarehouseEndpointIT {
         given()
             .contentType(ContentType.JSON)
             .body(
-                "{\"businessUnitCode\":\"" + code
+                "{\"businessUnitCode\":\""
+                    + code
                     + "\",\"location\":\"AMSTERDAM-001\",\"capacity\":50,\"stock\":10}")
             .when()
             .post(path)
@@ -31,7 +32,12 @@ public class WarehouseEndpointIT {
             .extract()
             .path("id");
 
-    given().when().get(path + "/" + id).then().statusCode(200).body("businessUnitCode", containsString(code));
+    given()
+        .when()
+        .get(path + "/" + id)
+        .then()
+        .statusCode(200)
+        .body("businessUnitCode", containsString(code));
     given().when().get(path).then().statusCode(200).body(containsString(code));
 
     given().when().delete(path + "/" + id).then().statusCode(204);

@@ -29,7 +29,8 @@ public class FulfillmentEndpointTest {
 
   @Test
   public void associatesAndListsByStore() {
-    long id = Long.parseLong(associate(1, 2, "MWH.001").statusCode(201).extract().path("id").toString());
+    long id =
+        Long.parseLong(associate(1, 2, "MWH.001").statusCode(201).extract().path("id").toString());
 
     given()
         .when()
@@ -52,8 +53,10 @@ public class FulfillmentEndpointTest {
   @Test
   public void aProductHasAtMostTwoWarehousesPerStore() {
     // store 2 / product 3
-    long first = Long.parseLong(associate(2, 3, "MWH.001").statusCode(201).extract().path("id").toString());
-    long second = Long.parseLong(associate(2, 3, "MWH.012").statusCode(201).extract().path("id").toString());
+    long first =
+        Long.parseLong(associate(2, 3, "MWH.001").statusCode(201).extract().path("id").toString());
+    long second =
+        Long.parseLong(associate(2, 3, "MWH.012").statusCode(201).extract().path("id").toString());
     associate(2, 3, "MWH.023").statusCode(409);
     given().when().delete("fulfillment/" + first).then().statusCode(204);
     given().when().delete("fulfillment/" + second).then().statusCode(204);

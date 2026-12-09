@@ -18,35 +18,22 @@ public class ProductEndpointTest {
     final String path = "/product";
     final String productName = "TEST-PRODUCT-1";
 
-    String id = given()
-                    .contentType(ContentType.JSON)
-                    .body("{\"name\":\"" + productName + "\",\"stock\":12}")
-                    .when()
-                    .post(path)
-                    .then()
-                    .statusCode(201)
-                    .extract()
-                    .path("id")
-                    .toString();
-
-    given()
+    String id =
+        given()
+            .contentType(ContentType.JSON)
+            .body("{\"name\":\"" + productName + "\",\"stock\":12}")
             .when()
-            .get(path + "/" + id)
+            .post(path)
             .then()
-            .statusCode(200)
-            .body("name", equalTo(productName));
+            .statusCode(201)
+            .extract()
+            .path("id")
+            .toString();
 
-    given()
-            .when()
-            .delete(path + "/" + id)
-            .then()
-            .statusCode(204);
+    given().when().get(path + "/" + id).then().statusCode(200).body("name", equalTo(productName));
 
-    given()
-            .when()
-            .get(path)
-            .then()
-            .statusCode(200)
-            .body(not(containsString(productName)));
+    given().when().delete(path + "/" + id).then().statusCode(204);
+
+    given().when().get(path).then().statusCode(200).body(not(containsString(productName)));
   }
 }

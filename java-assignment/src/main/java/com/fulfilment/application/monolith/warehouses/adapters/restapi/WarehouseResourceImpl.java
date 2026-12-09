@@ -15,8 +15,6 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.WebApplicationException;
 import java.util.List;
-
-import jakarta.ws.rs.core.Response;
 import org.jboss.resteasy.reactive.ResponseStatus;
 
 @RequestScoped
@@ -72,7 +70,8 @@ public class WarehouseResourceImpl implements WarehouseResource {
     if (data == null) {
       throw new WebApplicationException("Warehouse data is required.", 400);
     }
-    if (data.getBusinessUnitCode() != null && !data.getBusinessUnitCode().equals(businessUnitCode)) {
+    if (data.getBusinessUnitCode() != null
+        && !data.getBusinessUnitCode().equals(businessUnitCode)) {
       throw new WebApplicationException(
           "The business unit code in the body must match the one in the path.", 400);
     }

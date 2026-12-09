@@ -34,7 +34,8 @@ final class WarehouseRules {
   static Location resolveLocation(LocationResolver resolver, String identifier) {
     Location location = resolver.resolveByIdentifier(identifier);
     if (location == null) {
-      throw new WarehouseValidationException("Location '" + identifier + "' is not a valid location.");
+      throw new WarehouseValidationException(
+          "Location '" + identifier + "' is not a valid location.");
     }
     return location;
   }

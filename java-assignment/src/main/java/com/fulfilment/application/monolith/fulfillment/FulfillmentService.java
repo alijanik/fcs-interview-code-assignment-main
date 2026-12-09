@@ -1,8 +1,8 @@
 package com.fulfilment.application.monolith.fulfillment;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import org.jboss.logging.Logger;
 import java.util.List;
+import org.jboss.logging.Logger;
 
 /**
  * Associates Warehouses as fulfillment units of Products for Stores, enforcing:
@@ -34,9 +34,13 @@ public class FulfillmentService {
 
     boolean alreadyAssociated =
         forStore.stream()
-            .anyMatch(f -> f.productId.equals(productId) && f.warehouseBusinessUnitCode.equals(warehouseCode));
+            .anyMatch(
+                f ->
+                    f.productId.equals(productId)
+                        && f.warehouseBusinessUnitCode.equals(warehouseCode));
     if (alreadyAssociated) {
-      throw new FulfillmentRuleException("This warehouse already fulfills this product for this store.");
+      throw new FulfillmentRuleException(
+          "This warehouse already fulfills this product for this store.");
     }
 
     // 1. each product: max 2 different warehouses per store
@@ -49,7 +53,8 @@ public class FulfillmentService {
               + " warehouses per store.");
     }
 
-    // 2. each store: max 3 different warehouses (a warehouse already serving the store is no new one)
+    // 2. each store: max 3 different warehouses (a warehouse already serving the store is no new
+    // one)
     boolean warehouseAlreadyServesStore =
         forStore.stream().anyMatch(f -> f.warehouseBusinessUnitCode.equals(warehouseCode));
     long warehousesForStore =
@@ -70,7 +75,8 @@ public class FulfillmentService {
 
     Fulfillment fulfillment = new Fulfillment(storeId, productId, warehouseCode);
     store.add(fulfillment);
-    LOG.debugf("Fulfillment staged: store=%s product=%s warehouse=%s", storeId, productId, warehouseCode);
+    LOG.debugf(
+        "Fulfillment staged: store=%s product=%s warehouse=%s", storeId, productId, warehouseCode);
     return fulfillment;
   }
 }

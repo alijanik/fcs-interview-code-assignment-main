@@ -7,8 +7,8 @@ import com.fulfilment.application.monolith.warehouses.domain.ports.CreateWarehou
 import com.fulfilment.application.monolith.warehouses.domain.ports.LocationResolver;
 import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
 import jakarta.enterprise.context.ApplicationScoped;
-import org.jboss.logging.Logger;
 import java.time.LocalDateTime;
+import org.jboss.logging.Logger;
 
 @ApplicationScoped
 public class CreateWarehouseUseCase implements CreateWarehouseOperation {
@@ -30,7 +30,9 @@ public class CreateWarehouseUseCase implements CreateWarehouseOperation {
     // Business unit code verification: it must not be in use by an active warehouse
     if (warehouseStore.findByBusinessUnitCode(warehouse.businessUnitCode) != null) {
       throw new WarehouseValidationException(
-          "A warehouse with business unit code '" + warehouse.businessUnitCode + "' already exists.");
+          "A warehouse with business unit code '"
+              + warehouse.businessUnitCode
+              + "' already exists.");
     }
 
     // Location validation
@@ -45,7 +47,11 @@ public class CreateWarehouseUseCase implements CreateWarehouseOperation {
     // Capacity and stock validation: the warehouse must be able to hold the stock informed
     if (warehouse.stock > warehouse.capacity) {
       throw new WarehouseValidationException(
-          "Stock (" + warehouse.stock + ") exceeds the warehouse capacity (" + warehouse.capacity + ").");
+          "Stock ("
+              + warehouse.stock
+              + ") exceeds the warehouse capacity ("
+              + warehouse.capacity
+              + ").");
     }
 
     warehouse.createdAt = LocalDateTime.now();

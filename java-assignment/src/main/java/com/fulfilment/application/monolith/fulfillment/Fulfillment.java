@@ -12,8 +12,7 @@ import jakarta.persistence.UniqueConstraint;
 @Table(
     name = "fulfillment",
     uniqueConstraints =
-        @UniqueConstraint(
-            columnNames = {"store_id", "product_id", "warehouse_business_unit_code"}))
+        @UniqueConstraint(columnNames = {"store_id", "product_id", "warehouse_business_unit_code"}))
 public class Fulfillment {
 
   @Id @GeneratedValue public Long id;
