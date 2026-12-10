@@ -42,4 +42,6 @@ From repository root: `docker compose up -d --build --wait` then `bash scripts/s
 
 ## Coding standards
 
-Run `./mvnw spotless:check` or `./mvnw spotless:apply` from `java-assignment`. CI reports formatting diagnostics without blocking the existing baseline; once formatting is normalized, remove `continue-on-error` from that step. Keep domain validation in use cases, HTTP mapping in resources and persistence in adapters. Expected validation failures should be distinguished from unexpected server errors. Avoid logging credentials or request bodies.
+Run `./mvnw spotless:apply` from `java-assignment` to automatically format Java source files. The Git pre-commit hook and GitHub Actions both enforce formatting using `./mvnw spotless:check`.
+
+Keep domain validation in use cases, HTTP mapping in resources and persistence in adapters. Expected validation failures should be distinguished from unexpected server errors. Avoid logging credentials or request bodies. step. Keep domain validation in use cases, HTTP mapping in resources and persistence in adapters. Expected validation failures should be distinguished from unexpected server errors. Avoid logging credentials or request bodies.

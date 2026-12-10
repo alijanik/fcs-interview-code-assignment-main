@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" ng-app="FulfilmentManagement">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="DashboardController" data-tab="locations">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
+
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
+
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
+    </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+
+
+
+
+
+
+
+
+  <section ng-show="activeTab==='locations'">
+    <div class="panel">
+      <h2>Location capacity</h2>
+      <p class="sub">Configured limits and current allocation across active warehouses. Allocated capacity is the sum of warehouse capacities, not stock.</p>
+      <div class="notice info" ng-if="!locationDataReady">Current usage is unavailable until API data loads successfully. Configured limits are shown below.</div>
+      <div class="field"><label for="location-select">Explore a location</label><select id="location-select" ng-model="selectedLocation" ng-options="l.identification as l.identification for l in locationLimits"></select></div>
+      <div class="location-card" ng-repeat="loc in locationLimits | filter:{identification:selectedLocation}:true track by loc.identification">
+        <h3>{{loc.identification}} capacity overview</h3>
+        <p class="sub">Maximum capacity {{loc.maxCapacity}} · Maximum {{loc.maxNumberOfWarehouses}} warehouses</p>
+        <div ng-if="locationDataReady">
+          <strong>Allocated capacity: {{locationUsage(loc).capacity}} / {{loc.maxCapacity}}</strong>
+          <div class="segment-track" aria-label="Warehouse capacity allocation"><span ng-repeat="w in locationWarehouses(loc) track by w.id" ng-style="{'width':(100*w.capacity/loc.maxCapacity)+'%','background':segmentColors[$index % segmentColors.length]}" title="{{w.businessUnitCode}}: {{w.capacity}}"></span></div>
+          <div class="metrics">
+            <div><strong>{{locationUsage(loc).remaining}}</strong>Unallocated site capacity</div>
+            <div><strong>{{locationUsage(loc).slots}}</strong>Available warehouse slots</div>
+            <div><strong>{{locationUsage(loc).stock}}</strong>Total stock</div>
+            <div><strong>{{locationUsage(loc).capacity-locationUsage(loc).stock}}</strong>Unused warehouse capacity</div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Warehouse</th><th>Capacity</th><th>Stock</th><th>Free storage</th></tr></thead><tbody>
+          <tr ng-repeat="w in locationWarehouses(loc) track by w.id"><td><span ng-style="{color:segmentColors[$index % segmentColors.length]}">●</span> {{w.businessUnitCode}}</td><td>{{w.capacity}}</td><td>{{w.stock}}</td><td>{{w.capacity-w.stock}}</td></tr>
+          <tr ng-if="!locationUsage(loc).count"><td colspan="4" class="empty">No active warehouses at this location.</td></tr>
+          </tbody></table></div>
+          <div class="actions"><button ng-click="createAtLocation(loc)" ng-disabled="locationUsage(loc).full">Create warehouse here</button><button class="secondary" ng-click="setTab('warehouses')">Manage warehouses</button></div>
+        </div>
+        <p class="section-note">Unallocated site capacity is available for new warehouse capacity. Unused warehouse capacity is available for stock within existing warehouses.</p>
+      </div>
+      <h3>All locations</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Location</th><th>Warehouses / max</th><th>Free slots</th><th>Allocated / max capacity</th><th>Remaining capacity</th><th>Current stock</th><th>Status</th></tr></thead>
+        <tbody><tr ng-repeat="loc in locationLimits track by loc.identification">
+          <td><button class="secondary" ng-click="openLocation(loc)">{{loc.identification}}</button></td>
+          <td>{{locationDataReady ? locationUsage(loc).count : '—'}} / {{loc.maxNumberOfWarehouses}}</td>
+          <td>{{locationDataReady ? locationUsage(loc).slots : '—'}}</td>
+          <td>{{locationDataReady ? locationUsage(loc).capacity : '—'}} / {{loc.maxCapacity}}
+            <div ng-if="locationDataReady"><div class="capacity-track" role="progressbar" aria-label="Allocated capacity" aria-valuemin="0" aria-valuemax="100" ng-attr-aria-valuenow="{{locationUsage(loc).width}}"><div class="capacity-fill" ng-class="{full:locationUsage(loc).remaining <= 0}" ng-style="{width:locationUsage(loc).width+'%'}"></div></div><small>{{locationUsage(loc).percent}}% allocated</small></div></td>
+          <td>{{locationDataReady ? locationUsage(loc).remaining : '—'}}</td>
+          <td>{{locationDataReady ? locationUsage(loc).stock : '—'}}</td>
+          <td><span class="badge" ng-class="locationDataReady ? (locationUsage(loc).full ? 'warn' : 'ok') : ''">{{!locationDataReady ? 'Unknown' : (locationUsage(loc).full ? 'Limit reached' : 'Available')}}</span></td>
+        </tr></tbody>
+      </table></div>
+      <div class="section-note">Location limits mirror the backend LocationGateway configuration. Usage refreshes with the warehouse API after create, archive, replace or manual refresh. Backend validation remains authoritative.</div>
+    </div>
+  </section>
+
+
+
+
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
+</body>
+</html>

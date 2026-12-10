@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+
+cd "$ROOT_DIR/java-assignment"
+
+echo "========================================"
+echo " Running pre-commit checks"
+echo "========================================"
+
+echo "[1/2] Checking Java formatting..."
+
+if ! ./mvnw -B spotless:check; then
+    echo "ERROR: Formatting check failed."
+    echo "Run: cd java-assignment && ./mvnw spotless:apply"
+    exit 1
+fi
+
+echo "[2/2] Running tests and coverage checks..."
+
+if ! ./mvnw -B clean verify; then
+    echo "ERROR: Maven verification failed."
+    exit 1
+fi
+
+echo "========================================"
+echo " All pre-commit checks passed!"
+echo "========================================"

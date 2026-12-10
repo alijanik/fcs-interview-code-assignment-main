@@ -40,7 +40,7 @@
 **Outcome.** Finance receives timely, traceable costs without double counting. Begin with a read-only integration and reconciliation report before enabling automated posting. Experience with Kafka and asynchronous financial systems is relevant to delivery guarantees and observability; the exact technology should follow the existing financial platform.
 
 ## Scenario 4: Budgeting and Forecasting
-**Situation**: The company needs to develop budgeting and forecasting capabilities f[CASE_STUDY.md](..%2F..%2F..%2F..%2FDownloads%2Ffcs-interview-code-assignment-main-5%2Fcase-study%2FCASE_STUDY.md)or its fulfillment operations. The goal is to predict future costs and allocate resources effectively.
+**Situation**: The company needs to develop budgeting and forecasting capabilities for its fulfillment operations. The goal is to predict future costs and allocate resources effectively.
 
 **Task**: Discuss the importance of budgeting and forecasting in fulfillment operations and what would you take into account designing a system to support accurate budgeting and forecasting?
 

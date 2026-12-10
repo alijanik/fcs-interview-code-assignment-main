@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" ng-app="FulfilmentManagement">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="DashboardController" data-tab="roadmap">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
+
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
+
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
+    </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <section ng-show="activeTab==='roadmap'">
+    <div class="panel"><h2>Future Roadmap</h2><p class="sub">Engineering evolution and business opportunities beyond the current assignment</p>
+      <p>How the fulfilment platform could evolve while preserving the existing business rules and working application.</p>
+      <div class="section-note"><strong>Proposed direction, not implemented scope.</strong> These ideas summarize QUESTIONS.md and CASE_STUDY.md and include additional production-readiness recommendations from the final architecture review. Some foundations, such as CI and coverage tooling, already exist; the roadmap describes how to extend them. Priorities and scope should be agreed with stakeholders.</div>
+      <div class="metrics"><div><strong>3</strong>Technical questions</div><div><strong>5</strong>Business scenarios</div><div><strong>11</strong>Roadmap topics</div></div>
+    </div>
+    <div class="panel"><h2>Engineering evolution</h2><p class="sub">Technical decisions from QUESTIONS.md</p><div class="grid">
+      <article class="roadmap-card"><span class="source">QUESTIONS.md · Q1</span><h3>Architecture &amp; code quality</h3><p>Three persistence approaches coexist: Active Record for Store, repository for Product, and ports and adapters for Warehouse.</p><ul><li>Gradually move Store to repositories; retain simple CRUD for Product and Store rather than adding unnecessary mapping layers.</li><li>Keep hexagonal boundaries for Warehouse and fulfillment rules; move non-trivial logic and transaction boundaries into services.</li><li>Consolidate duplicated exception mappers and replace demo schema initialization with versioned Flyway or Liquibase migrations.</li></ul><p class="outcome"><strong>Expected value:</strong> Improve consistency and testability without a big-bang rewrite.</p></article>
+      <article class="roadmap-card"><span class="source">QUESTIONS.md · Q2</span><h3>API strategy</h3><p>Warehouse is spec-first; Product and Store are code-first.</p><ul><li>Prefer OpenAPI-first contracts for shared APIs; migrate Product and Store as they are touched.</li><li>Review error responses and contract changes; generated clients and mocks can support consumers.</li><li>For code-first internal APIs, publish generated OpenAPI and diff it in CI. Balance governance against generator overhead.</li></ul><p class="outcome"><strong>Expected value:</strong> Reduce contract drift while keeping small internal APIs inexpensive.</p></article>
+      <article class="roadmap-card"><span class="source">QUESTIONS.md · Q3</span><h3>Testing &amp; reliability</h3><p>Prioritize risks rather than simply maximizing test counts.</p><ul><li>Expand boundary tests around capacity, replacement stock and fulfillment limits.</li><li>Use PostgreSQL integration tests via Dev Services or Testcontainers; verify HTTP contracts, rollback and after-commit legacy notifications.</li><li>Maintain CI and JaCoCo trends, inspect critical uncovered branches, consider PIT mutation testing and add regression tests for incidents. Keep browser testing selective.</li></ul><p class="outcome"><strong>Expected value:</strong> Fast, independent tests that catch operationally significant defects.</p></article>
+    </div></div>
+    <div class="panel"><h2>Production Readiness &amp; Scalability</h2><p class="sub">Additional recommendations from the final architecture review — not implemented scope</p><div class="grid">
+      <article class="roadmap-card"><span class="source">Architecture review · Data consistency</span><h3>Concurrency &amp; lifecycle integrity</h3><p>Atomic warehouse replacement alone does not prevent concurrent requests from exceeding shared limits.</p><ul><li>Serialize conflicting warehouse and fulfillment operations using appropriate database locking and constraints; test concurrent requests against PostgreSQL.</li><li>Define whether archiving a warehouse with active fulfillment associations should be rejected or require reassignment.</li><li>Expose authoritative location configuration through a backend REST API to avoid duplicated frontend rules.</li></ul><p class="outcome"><strong>Expected value:</strong> Preserve business invariants under concurrent requests and throughout the warehouse lifecycle.</p></article>
+      <article class="roadmap-card"><span class="source">Architecture review · Integration reliability</span><h3>Durable domain events</h3><p>The current after-commit store notification provides correct ordering but is not a durable delivery mechanism.</p><ul><li>Extend the transactional outbox approach described in Financial systems integration to legacy store synchronization.</li><li>Introduce a WarehouseReplacedEvent when downstream inventory, finance or reporting systems need it.</li><li>Use idempotent consumers, retries and reconciliation; monitor delivery failures and event lag.</li></ul><p class="outcome"><strong>Expected value:</strong> Recoverable integration failures and independently evolving downstream systems.</p></article>
+      <article class="roadmap-card"><span class="source">Architecture review · Operations</span><h3>Deployment &amp; operational readiness</h3><p>Build on the existing CI, container health checks and testing roadmap.</p><ul><li>Make PostgreSQL integration tests and concurrent-operation tests part of the quality gates.</li><li>Extend CI with environment-specific deployment, approval and rollback procedures.</li><li>Externalize secrets and add structured logs, metrics and alerts for business-rule violations and integration failures.</li></ul><p class="outcome"><strong>Expected value:</strong> Repeatable deployments and measurable operational reliability.</p></article>
+    </div></div>
+    <div class="panel"><h2>Financial management</h2><p class="sub">Proposed cost-control capabilities from CASE_STUDY.md</p><div class="grid">
+      <article class="roadmap-card"><span class="source">CASE_STUDY.md · Scenario 1</span><h3>Cost allocation &amp; tracking</h3><p>Agree cost ownership, accounting periods, currency and allocation drivers with Finance.</p><ul><li>Attribute direct costs to warehouse/store; allocate shared costs by labor hours, pallet-days, shipment volume or floor area.</li><li>Version allocation rules and preserve source references; reconcile totals to the ledger and flag unallocated costs.</li><li>Start with monthly reporting; measure allocation completeness, reconciliation differences and time to close.</li></ul><p class="outcome"><strong>Expected value:</strong> Auditable costs without double counting.</p></article>
+      <article class="roadmap-card"><span class="source">CASE_STUDY.md · Scenario 3</span><h3>Financial systems integration</h3><p>Identify the authoritative ERP or ledger and distinguish provisional costs from posted entries.</p><ul><li>Use stable transaction and warehouse version IDs, amounts, currency and timestamps.</li><li>Use a transactional outbox and idempotent consumers where events are supported, or checkpointed polling otherwise.</li><li>Add retries, quarantine, replay, reconciliation, least-privilege access and monitoring. Start read-only before automated posting.</li></ul><p class="outcome"><strong>Expected value:</strong> Timely and traceable financial data; monitor lag, failures and mismatches.</p></article>
+      <article class="roadmap-card"><span class="source">CASE_STUDY.md · Scenario 4</span><h3>Budgeting &amp; forecasting</h3><p>Agree planning periods, budget ownership, seasonality and external assumptions.</p><ul><li>Model fixed and variable costs from historical actuals and operational drivers.</li><li>Preserve approved budget versions; maintain rolling forecasts and base, optimistic and adverse scenarios.</li><li>Compare actuals with budgets and forecasts, including capacity limits and planned replacement dates.</li></ul><p class="outcome"><strong>Expected value:</strong> Detect overspend early; measure forecast error and budget variance.</p></article>
+    </div></div>
+    <div class="panel"><h2>Operational optimization</h2><p class="sub">Proposed decision support from CASE_STUDY.md</p><div class="grid">
+      <article class="roadmap-card"><span class="source">CASE_STUDY.md · Scenario 2</span><h3>Cost optimization</h3><p>Establish normalized cost and service baselines before changing operations.</p><ul><li>Identify underused space, inefficient routing, duplicated handling and emergency shipments.</li><li>Rank opportunities by savings, implementation cost, risk and time to benefit; pilot changes before expanding.</li><li>Respect location and fulfillment limits; define rollback criteria if service deteriorates.</li></ul><p class="outcome"><strong>Expected value:</strong> Track realized savings, cost per unit, utilization, on-time delivery and stock availability.</p></article>
+      <article class="roadmap-card"><span class="source">CASE_STUDY.md · Scenario 5</span><h3>Warehouse replacement cost control</h3><p>A stable business unit code can identify multiple physical warehouse versions over time.</p><ul><li>Attribute costs to immutable warehouse versions and effective periods; preserve archived actuals and budgets.</li><li>Budget transition costs, overlapping rent and staffing separately from recurring costs; reconcile late invoices to the correct record.</li><li>Compare post-replacement actuals against the business case and require approval for material deviations.</li></ul><p class="outcome"><strong>Expected value:</strong> Preserve cost history and track transition spend, recurring savings, payback and service quality.</p></article>
+    </div></div>
+    <div class="panel"><h2>Suggested delivery approach</h2><p class="sub">Illustrative sequencing, not a committed plan</p><div class="grid"><div><h3>01 · Strengthen foundations</h3><p>Improve persistence consistency, API contracts, concurrency controls and risk-based testing incrementally.</p></div><div><h3>02 · Establish financial visibility</h3><p>Agree cost definitions with Finance, integrate read-only data and reconcile monthly reports.</p></div><div><h3>03 · Support planning</h3><p>Introduce versioned budgets, forecasts and replacement cost tracking.</p></div><div><h3>04 · Optimize with evidence</h3><p>Pilot operational changes and expand only when savings and service metrics support them.</p></div></div><p class="section-note">Full reasoning and stakeholder questions remain in java-assignment/QUESTIONS.md and case-study/CASE_STUDY.md in the repository.</p></div>
+  </section>
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
+</body>
+</html>

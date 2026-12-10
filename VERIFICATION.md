@@ -1,7 +1,26 @@
 # Verification status
 
-Baseline: latest candidate-uploaded ZIP. Candidate reports all 54 existing tests passed locally. Existing tests and HTML are preserved byte-for-byte. Four new test methods were added. Business logic and database configuration were not intentionally changed; logging was added to warehouse/fulfillment operations and legacy gateway.
+## Scope
 
-Maven execution attempted from `java-assignment` with `bash mvnw clean verify`; wrapper download failed with `UnknownHostException: repo.maven.apache.org`. Docker is not installed in the delivery environment. Therefore compilation, 58 test results, actual coverage, formatting and container health are unverified. The 80% line coverage gate may fail until additional coverage is added. CI is configured but has not run. No GitHub push was performed; the candidate must choose a repository and authorize access.
+The submission includes the mandatory and bonus implementation, automated tests, technical and case study answers, Docker Compose, health checks, and an eight-page frontend with shared JavaScript and CSS.
 
-Static checks: XML/YAML parsing, shell syntax, original test and HTML equality, ZIP integrity. The formatting check is advisory to avoid forcing unverified formatting changes. Docker still packages without running tests internally; CI runs tests and the coverage gate before the Docker build. The supplied production database schema configuration is preserved, including its limitations for older schemas.
+## Reproduce verification
+
+From the repository root:
+
+```sh
+cd java-assignment
+./mvnw spotless:check
+./mvnw clean verify
+cd ..
+docker compose up -d --build --wait
+bash scripts/smoke-test.sh
+```
+
+The Maven build enforces an 80% handwritten line coverage threshold. Consult `java-assignment/target/site/jacoco/index.html` for measured coverage and `java-assignment/target/surefire-reports/` for test results. GitHub Actions also publishes test and coverage reports.
+
+The smoke test checks backend endpoints, health endpoints, all eight frontend pages and shared assets. It does not exercise browser interactions. Manually verify location navigation, warehouse creation from a location, CRUD operations, replacement and fulfilment constraints.
+
+## Results
+
+Final Maven, coverage, Docker, browser and GitHub Actions results must be confirmed against the final commit. No unmeasured coverage percentage or successful CI run is claimed here.

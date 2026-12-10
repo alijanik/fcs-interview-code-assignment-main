@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" ng-app="FulfilmentManagement">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="DashboardController" data-tab="fulfillment">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
+
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
+
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
+    </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+  <section ng-show="activeTab==='fulfillment'">
+    <div class="panel">
+      <h2>Create fulfillment association</h2>
+      <p class="sub">Associate a warehouse with a product for a store. The backend enforces the fulfilment limits.</p>
+      <form ng-submit="createFulfillment()">
+        <div class="grid">
+          <div class="field"><label>Store *</label><select required ng-model="fulfillmentForm.storeId"><option value="">Select store</option><option ng-repeat="s in stores" value="{{s.id}}">{{s.name}} (ID {{s.id}})</option></select></div>
+          <div class="field"><label>Product *</label><select required ng-model="fulfillmentForm.productId"><option value="">Select product</option><option ng-repeat="p in products" value="{{p.id}}">{{p.name}} (ID {{p.id}})</option></select></div>
+          <div class="field"><label>Active warehouse *</label><select required ng-model="fulfillmentForm.warehouseBusinessUnitCode"><option value="">Select warehouse</option><option ng-repeat="w in warehouses" value="{{w.businessUnitCode}}">{{w.businessUnitCode}} — {{w.location}}</option></select></div>
+        </div>
+        <div class="actions"><button type="submit" ng-disabled="!stores.length || !products.length || !warehouses.length">Add fulfillment association</button></div>
+      </form>
+      <div class="section-note">Rules: max 2 warehouses per product per store; max 3 different warehouses per store; max 5 different products per warehouse. Duplicate associations are rejected.</div>
+    </div>
+    <div class="panel">
+      <div class="toolbar"><div><h2>Fulfillment associations</h2><p class="sub">GET /fulfillment and DELETE /fulfillment/{id}</p></div><input ng-model="search.fulfillments" placeholder="Search associations…"></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Store</th><th>Product</th><th>Warehouse business unit</th><th>Actions</th></tr></thead>
+        <tbody><tr ng-repeat="f in filtered(fulfillments,search.fulfillments,['id','storeId','productId','warehouseBusinessUnitCode']) track by f.id">
+          <td>{{f.id}}</td><td>{{storeName(f.storeId)}}</td><td>{{productName(f.productId)}}</td><td><strong>{{f.warehouseBusinessUnitCode}}</strong></td>
+          <td><button class="danger" ng-click="deleteFulfillment(f)">Remove</button></td>
+        </tr><tr ng-if="!fulfillments.length"><td colspan="5" class="empty">No fulfillment associations yet.</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
+</body>
+</html>

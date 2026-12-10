@@ -19,11 +19,12 @@ jobs:
       - name: Tests and coverage gate
         working-directory: java-assignment
         run: bash mvnw -B clean verify
-      - name: Formatting diagnostics
-        if: always()
-        continue-on-error: true
+      - name: Formatting gate
         working-directory: java-assignment
         run: bash mvnw -B spotless:check
+      - name: Tests and coverage gate
+        working-directory: java-assignment
+        run: bash mvnw -B clean verify
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4

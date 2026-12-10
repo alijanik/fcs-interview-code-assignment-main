@@ -20,6 +20,19 @@ cd java-assignment
 
 See `target/site/jacoco/index.html` for the combined report. The build enforces an 80% handwritten line coverage target. The measured result must be confirmed by running the build; no coverage percentage is claimed here.
 
+
+
+## Application Preview
+
+The application includes an interactive web interface for
+exploring the fulfilment domain, managing business entities,
+validating business rules, and reviewing future architectural
+and business improvements.
+
+### Overview
+
+![Application Overview](docs/overview.png)
+
 ## Submission documents
 
 - [Assignment requirements](java-assignment/CODE_ASSIGNMENT.md)
@@ -30,6 +43,36 @@ See `target/site/jacoco/index.html` for the combined report. The build enforces 
 - [Local, Docker and IntelliJ instructions](instruction.md)
 - [Verification status](VERIFICATION.md)
 
-## GitHub
 
-Create a repository you are authorized to share, then from this extracted root run `git init`, `git add .`, `git commit -m "Complete fulfillment assignment"`, `git branch -M main`, `git remote add origin <your-repository-url>` and `git push -u origin main`. GitHub Actions runs tests, coverage gate and container smoke tests on pushes and pull requests. Share the repository link only after reviewing the CI results. No deployment to a cloud environment is configured.
+## Git Pre-commit Hooks
+
+The project provides a Git pre-commit hook to enforce
+code quality before committing changes.
+
+Enable it after cloning the repository:
+
+```bash
+chmod +x .githooks/pre-commit
+git config core.hooksPath .githooks
+```
+
+The hook automatically verifies:
+
+- Java formatting using Spotless
+- Application compilation
+- Automated tests
+- JaCoCo coverage requirements
+
+To automatically fix formatting issues:
+
+```bash
+cd java-assignment
+./mvnw spotless:apply
+```
+
+A commit is rejected if any verification step fails.
+
+
+## Continuous integration
+
+GitHub Actions runs tests, the coverage and formatting gates, and container smoke tests on pushes and pull requests. Review the workflow results before sharing the repository. No cloud deployment is configured.

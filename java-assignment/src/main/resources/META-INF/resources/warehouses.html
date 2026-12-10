@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" ng-app="FulfilmentManagement">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="DashboardController" data-tab="warehouses">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
+
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
+
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
+    </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+
+
+
+
+
+
+  <section ng-show="activeTab==='warehouses'">
+    <div class="panel">
+      <h2>Create warehouse</h2><p class="sub">Create an active warehouse. The backend validates the business unit code, location, location limits and stock/capacity.</p>
+      <form ng-submit="createWarehouse()">
+        <div class="grid">
+          <div class="field"><label>Business unit code *</label><input required ng-model="warehouseForm.businessUnitCode" placeholder="e.g. MWH.100"></div>
+          <div class="field"><label>Location *</label><select required ng-model="warehouseForm.location"><option value="">Select location</option><option ng-repeat="loc in locations" value="{{loc}}">{{loc}}</option></select></div>
+          <div class="field"><label>Capacity *</label><input required type="number" min="1" step="1" ng-model="warehouseForm.capacity"></div>
+          <div class="field"><label>Initial stock *</label><input required type="number" min="0" step="1" ng-model="warehouseForm.stock"></div>
+        </div>
+        <div class="actions"><button type="submit">Create warehouse</button><button type="button" class="ghost" ng-click="warehouseForm= {id:null,businessUnitCode:'',location:'',capacity:0,stock:0}">Reset</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Find warehouse by technical ID</h2><p class="sub">GET /warehouse/{id} returns a single warehouse or a 404 response.</p>
+      <div class="grid"><div class="field"><label>Warehouse ID</label><input ng-model="warehouseLookupId" placeholder="e.g. 1"></div><div class="field" style="align-self:end"><button ng-click="lookupWarehouse()">Find warehouse</button></div></div>
+      <div ng-if="warehouseLookupResult" class="notice info">Found: ID {{warehouseLookupResult.id}} · {{warehouseLookupResult.businessUnitCode}} · {{warehouseLookupResult.location}} · stock {{warehouseLookupResult.stock}} / capacity {{warehouseLookupResult.capacity}}</div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar"><div><h2>Active warehouses</h2><p class="sub">Archived warehouses are intentionally excluded from this list.</p></div><input ng-model="search.warehouses" placeholder="Search warehouses…"></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Business unit</th><th>Location</th><th>Stock / capacity</th><th>Utilization</th><th>Actions</th></tr></thead>
+        <tbody><tr ng-repeat="w in filtered(warehouses,search.warehouses,['businessUnitCode','location','id']) track by w.id">
+          <td>{{w.id}}</td><td><strong>{{w.businessUnitCode}}</strong></td><td>{{w.location}}</td><td>{{w.stock}} / {{w.capacity}}</td>
+          <td><span class="badge" ng-class="{'warn':w.capacity && w.stock/w.capacity>=0.8,'ok':w.capacity && w.stock/w.capacity<0.8}">{{w.capacity ? ((w.stock/w.capacity)*100 | number:0)+'%' : '—'}}</span></td>
+          <td><div class="actions"><button class="secondary" ng-click="prepareReplacement(w)">Replace</button><button class="danger" ng-click="archiveWarehouse(w)">Archive</button></div></td>
+        </tr><tr ng-if="!warehouses.length"><td colspan="6" class="empty">No active warehouses found.</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" id="replacement-panel">
+      <h2>Replace warehouse</h2>
+      <p class="sub">The old warehouse is archived and a new record is created with the same business unit code in one transaction. Stock must match the old warehouse's stock.</p>
+      <form ng-submit="replaceWarehouse()">
+        <div class="grid">
+          <div class="field"><label>Business unit code of warehouse to replace *</label><select required ng-model="replacementCode" ng-change="replacementForm.businessUnitCode=replacementCode"><option value="">Select active warehouse</option><option ng-repeat="w in warehouses" value="{{w.businessUnitCode}}">{{w.businessUnitCode}} — {{w.location}} (stock {{w.stock}})</option></select></div>
+          <div class="field"><label>New location *</label><select required ng-model="replacementForm.location"><option value="">Select location</option><option ng-repeat="loc in locations" value="{{loc}}">{{loc}}</option></select></div>
+          <div class="field"><label>New capacity *</label><input required type="number" min="1" ng-model="replacementForm.capacity"></div>
+          <div class="field"><label>Stock to carry over *</label><input required type="number" min="0" ng-model="replacementForm.stock"><div class="inline-help">Must equal the current warehouse stock.</div></div>
+        </div>
+        <div class="actions"><button type="submit" ng-disabled="!replacementCode">Replace warehouse</button><button type="button" class="ghost" ng-click="cancelReplacement()">Clear</button></div>
+      </form>
+    </div>
+  </section>
+
+
+
+
+
+
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" ng-app="FulfilmentManagement">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="DashboardController" data-tab="help">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
+
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
+
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
+    </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+  <section ng-show="activeTab==='help'">
+    <div class="panel"><h2>Business Guide</h2><p class="sub">Warehouse colocation and fulfilment management · Conceptual domain model</p>
+      <svg class="domain" viewBox="0 0 640 330" role="img" aria-label="Location hosts warehouses; fulfillment connects warehouses, products and stores">
+        <g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M320 66 V108 M320 164 V208 M250 235 H115 V278 M390 235 H525 V278"/></g>
+        <g font-size="13" fill="#475467"><text x="330" y="83">1</text><text x="330" y="103">0..N</text><text x="330" y="182">1</text><text x="330" y="202">0..N</text><text x="128" y="270">1</text><text x="535" y="270">1</text><text x="190" y="228">0..N</text><text x="418" y="228">0..N</text></g>
+        <g stroke="#a5b4fc" fill="#eef2ff"><rect x="210" y="10" width="220" height="56" rx="8"/><rect x="210" y="108" width="220" height="56" rx="8"/></g>
+        <rect x="210" y="208" width="220" height="54" rx="8" fill="#fef3c7" stroke="#d97706"/><rect x="25" y="278" width="180" height="48" rx="8" fill="#dcfce7" stroke="#86efac"/><rect x="435" y="278" width="180" height="48" rx="8" fill="#f3e8ff" stroke="#d8b4fe"/>
+        <g text-anchor="middle" fill="#172033" font-size="15" font-weight="bold"><text x="320" y="33">Location</text><text x="320" y="131">Warehouse</text><text x="320" y="230">Fulfillment</text><text x="115" y="299">Product</text><text x="525" y="299">Store</text></g>
+        <g text-anchor="middle" fill="#475467" font-size="12"><text x="320" y="51">Site capacity and warehouse limit</text><text x="320" y="149">Business unit, capacity, stock</text><text x="320" y="247">Warehouse + product + store</text><text x="115" y="315">Catalogue and stock</text><text x="525" y="315">Retail destination</text></g>
+      </svg><p class="section-note">A fulfillment association identifies which warehouse serves a particular product for a particular store. It is not a shipment or stock transfer.</p>
+    </div>
+    <div class="panel"><h2>Business rules to try</h2>
+      <ul>
+        <li>Warehouse stock cannot exceed its capacity.</li>
+        <li>A location has a maximum warehouse count and combined capacity.</li>
+        <li>Warehouse replacement keeps the same business unit code and carries stock over.</li>
+        <li>A product can have at most 2 warehouses per store.</li>
+        <li>A store can use at most 3 warehouses.</li>
+        <li>A warehouse can hold at most 5 different products.</li>
+      </ul>
+    </div>
+    <div class="panel"><h2>Capacity and warehouse lifecycle</h2><div class="grid"><div><h3>Capacity example (illustrative)</h3><p>AMSTERDAM-001 permits 100 capacity units and 5 warehouses. Two warehouses with capacities 40 and 35 and stocks 30 and 20 leave 25 unallocated site capacity, 25 unused warehouse capacity and 3 free warehouse slots.</p><div class="segment-track"><span style="width:40%;background:#3157c8"></span><span style="width:35%;background:#6495ed"></span></div><p class="sub">40 + 35 allocated · 25 unallocated</p><button class="secondary" ng-click="setTab('locations')">Explore live capacity</button></div><div><h3>Warehouse lifecycle</h3><p>Create → Active → Archive</p><p>Replacement archives the old record and creates a new record with the same business unit code and matching stock. Capacity must accommodate stock and location constraints.</p><p>Creation requires a unique active business unit code and valid location. Stock must not exceed capacity.</p></div></div></div>
+    <div class="panel"><h2>Fulfillment constraints</h2><div class="metrics"><div><strong>2</strong>Warehouses per product per store</div><div><strong>3</strong>Distinct warehouses per store</div><div><strong>5</strong>Distinct product types per warehouse</div></div><p>Example: two warehouses may serve chairs for Store A. A third may serve tables for Store A, but cannot also serve chairs. A fourth distinct warehouse is not allowed for Store A. Duplicate associations are rejected.</p><button class="secondary" ng-click="setTab('fulfillment')">Explore associations</button></div>
+    <div class="panel"><h2>Store and legacy integration</h2><p>Store change → Database transaction → Successful commit → LegacyStoreManagerGateway notification.</p><p>On rollback, the legacy system must not receive the uncommitted change. This prevents propagation of unconfirmed store data.</p><div class="section-note">Scope: infrastructure, catalogue, stores and fulfilment relationships. Customer orders, shipments and payments are not implemented. Location limits are mirrored from LocationGateway; the backend remains authoritative.</div></div>
+  </section>
+
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
+</body>
+</html>
