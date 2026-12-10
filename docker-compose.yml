@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fulfilment-postgres
+    environment:
+      POSTGRES_DB: quarkus_test
+      POSTGRES_USER: quarkus_test
+      POSTGRES_PASSWORD: quarkus_test
+    ports:
+      - "15432:5432"
+    volumes:
+      - fulfilment-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quarkus_test -d quarkus_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  app:
+    build:
+      context: ./java-assignment
+      dockerfile: src/main/docker/Dockerfile.jvm
+    container_name: fulfilment-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      QUARKUS_PROFILE: prod
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://db:5432/quarkus_test
+      QUARKUS_DATASOURCE_USERNAME: quarkus_test
+      QUARKUS_DATASOURCE_PASSWORD: quarkus_test
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/q/health/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  fulfilment-postgres-data:

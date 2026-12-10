@@ -2,6 +2,10 @@
 
 This is a short code assignment that explores various aspects of software development, including API implementation, documentation, persistence layer handling, and testing.
 
+## Quick start
+
+See [`instruction.md`](instruction.md) (and the repository-root [`instruction.md`](../instruction.md)) for complete instructions covering tests, Docker Compose, plain Java execution, IntelliJ IDEA, and troubleshooting.
+
 ## About the assignment
 
 You will find the tasks of this assignment on [CODE_ASSIGNMENT](CODE_ASSIGNMENT.md) file

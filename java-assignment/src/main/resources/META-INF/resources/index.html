@@ -1,153 +1,105 @@
 <!doctype html>
-<html>
+<html lang="en" ng-app="FulfilmentManagement">
 <head>
-    <meta charset="utf-8"/>
-    <title>Hibernate ORM with Panache quickstart - Quarkus</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css"/>
-    <style>
-        input[type=number] {
-            width: 100%;
-            padding: 12px 20px;
-            margin: 8px 0;
-            display: inline-block;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            -webkit-transition: .5s;
-            transition: .5s;
-            outline: 0;
-            font-family: 'Open Sans', serif;
-        }
-    </style>
-    <!-- Load AngularJS -->
-    <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
-    <script type="text/javascript">
-      var app = angular.module("ProductManagement", []);
-
-      //Controller Part
-      app.controller("ProductManagementController", function ($scope, $http) {
-
-        //Initialize page with default data which is blank in this example
-        $scope.products = [];
-
-        $scope.form = {
-          id: -1,
-          name: ""
-        };
-
-        //Now load the data from server
-        _refreshPageData();
-
-        //HTTP POST/PUT methods for add/edit products
-        $scope.update = function () {
-          var method = "";
-          var url = "";
-          var data = {};
-          if ($scope.form.id == -1) {
-            //Id is absent so add products - POST operation
-            method = "POST";
-            url = '/product';
-            data.name = $scope.form.name;
-          } else {
-            //If Id is present, it's edit operation - PUT operation
-            method = "PUT";
-            url = '/product/' + $scope.form.id;
-            data.name = $scope.form.name;
-          }
-
-          $http({
-            method: method,
-            url: url,
-            data: angular.toJson(data),
-            headers: {
-              'Content-Type': 'application/json'
-            }
-          }).then(_success, _error);
-        };
-
-        //HTTP DELETE- delete product by id
-        $scope.remove = function (product) {
-          $http({
-            method: 'DELETE',
-            url: '/product/' + product.id
-          }).then(_success, _error);
-        };
-
-        //In case of edit products, populate form with product data
-        $scope.edit = function (product) {
-          $scope.form.name = product.name;
-          $scope.form.id = product.id;
-        };
-
-          /* Private Methods */
-        //HTTP GET- get all products collection
-        function _refreshPageData() {
-          $http({
-            method: 'GET',
-            url: '/product'
-          }).then(function successCallback(response) {
-            $scope.products = response.data;
-          }, function errorCallback(response) {
-            console.log(response.statusText);
-          });
-        }
-
-        function _success(response) {
-          _refreshPageData();
-          _clearForm()
-        }
-
-        function _error(response) {
-          alert(response.data.message || response.statusText);
-        }
-
-        //Clear the form
-        function _clearForm() {
-          $scope.form.name = "";
-          $scope.form.id = -1;
-        }
-      });
-    </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
 </head>
-<body ng-app="ProductManagement" ng-controller="ProductManagementController">
+<body ng-controller="DashboardController" data-tab="overview">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
 
-<div class="container">
-    <h1>Java Code Assignment</h1>
-    <p>This application demonstrates how a Quarkus application implements a CRUD endpoint to manage products using Hibernate ORM with Panache.
-        This management interface invokes the CRUD service endpoint, which interacts with a database using JPA and several other well known libraries.
-    </p>
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
 
-    <h3>Add/Edit an Product to the Warehouse</h3>
-    <form ng-submit="update()">
-        <div class="row">
-            <div class="col-6"><input type="text" placeholder="Name" ng-model="form.name" size="60"/></div>
-        </div>
-        <input type="submit" value="Save"/>
-    </form>
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
 
-    <h3>Product List</h3>
-    <div class="row">
-        <div class="col-2">Name</div>
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
     </div>
-    <div class="row" ng-repeat="product in products">
-        <div class="col-2">{{ product.name }}</div>
-        <div class="col-8"><a ng-click="edit( product )" class="btn">Edit</a> <a ng-click="remove( product )" class="btn">Remove</a>
-        </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+  <section ng-show="activeTab==='overview'">
+    <div class="panel">
+      <h2>System overview</h2>
+      <p class="sub">Explore the business, monitor storage capacity and manage daily operations.</p>
+      <h3>Explore the business</h3>
+      <div class="journey">
+        <button ng-click="setTab('locations')">01 · Locations<small>Understand site limits</small></button>
+        <button ng-click="setTab('warehouses')">02 · Warehouses<small>Allocate storage capacity</small></button>
+        <button ng-click="setTab('products')">03 · Products<small>Manage the catalogue</small></button>
+        <button ng-click="setTab('stores')">04 · Stores<small>Manage retail destinations</small></button>
+        <button ng-click="setTab('fulfillment')">05 · Fulfillment<small>Connect warehouse, product and store</small></button>
+        <button ng-click="setTab('help')">Business Guide<small>Understand rules and relationships</small></button>
+        <button ng-click="setTab('roadmap')">Future Roadmap<small>Explore technical and business opportunities</small></button>
+      </div>
     </div>
+    <div class="panel">
+      <h2>Storage &amp; capacity</h2>
+      <p class="sub">Network-wide operational snapshot from the active warehouse records.</p>
+      <div class="notice info" ng-if="!locationDataReady">Capacity data is unavailable until the backend data loads successfully.</div>
+      <div ng-if="locationDataReady">
+        <div class="metrics">
+          <div><strong>{{overviewCapacity().allocated | number:0}}</strong>Allocated warehouse capacity</div>
+          <div><strong>{{overviewCapacity().stock | number:0}}</strong>Current warehouse stock</div>
+          <div><strong>{{overviewCapacity().freeStorage | number:0}}</strong>Unused warehouse capacity</div>
+          <div><strong>{{overviewCapacity().unallocated | number:0}}</strong>Unallocated site capacity</div>
+        </div>
+        <div class="grid">
+          <div><strong>Location capacity allocation</strong><p class="sub">{{overviewCapacity().allocated}} / {{overviewCapacity().siteCapacity}} units</p>
+            <div class="capacity-track"><div class="capacity-fill" ng-style="{width:overviewCapacity().allocationPercent+'%'}"></div></div></div>
+          <div><strong>Warehouse stock utilization</strong><p class="sub">{{overviewCapacity().stock}} / {{overviewCapacity().allocated}} units</p>
+            <div class="capacity-track"><div class="capacity-fill" ng-style="{width:overviewCapacity().stockPercent+'%'}"></div></div></div>
+        </div>
+        <div class="section-note">{{overviewCapacity().fullLocations}} of {{locationLimits.length}} locations have reached a warehouse count or capacity limit. {{overviewCapacity().availableSlots}} warehouse slots remain across the network; capacity constraints still apply.</div>
+        <div class="actions"><button class="secondary" ng-click="setTab('locations')">Explore location capacity</button><button class="secondary" ng-click="setTab('warehouses')">Manage warehouses</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Quick actions</h2>
+      <p class="sub">Common operational tasks.</p>
+      <div class="journey">
+        <button ng-click="setTab('warehouses')">Manage warehouse lifecycle<small>Create, replace or archive a warehouse</small></button>
+        <button ng-click="setTab('products')">Manage products<small>Create or update catalogue items</small></button>
+        <button ng-click="setTab('stores')">Manage stores<small>Maintain retail store information</small></button>
+        <button ng-click="setTab('fulfillment')">Assign fulfilment<small>Connect a warehouse, product and store</small></button>
+      </div>
+      <div class="section-note">Business rules are enforced by the backend. Visit the <button class="secondary" ng-click="setTab('help')">Business Guide</button> for relationships, constraints and lifecycle examples.</div>
+    </div>
+  </section>
 
-    <p>Behind the scenes, we have:
-        <ul>
-            <li>Hibernate ORM with Panache taking care of all CRUD operations</li>
-            <li>RESTEasy powering the REST API</li>
-            <li>ArC, a CDI based dependency injection framework</li>
-            <li>the Narayana Transaction Manager coordinating all transactions</li>
-            <li>Agroal, the high performance Datasource implementation</li>
-            <li>Infinispan used as Hibernate 2nd level caching: enabled on both entities and queries</li>
-            <li>The Undertow webserver</li>
-            <li>Some magic bytecode generation plugged in the compiler...</li>
-        </ul>
-    </p>
-</div>
 
+
+
+
+
+
+
+
+
+
+
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
 </body>
 </html>

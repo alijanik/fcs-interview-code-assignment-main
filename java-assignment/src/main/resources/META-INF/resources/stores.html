@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" ng-app="FulfilmentManagement">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fulfilment Management | Quarkus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/wingcss/0.1.8/wing.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="DashboardController" data-tab="stores">
+<header class="topbar">
+  <h1>Fulfilment Management</h1>
+  <p>Products, stores, warehouse lifecycle and product fulfilment associations</p>
+</header>
+
+<main class="container">
+  <div ng-if="notice" class="notice" ng-class="notice.type">{{notice.text}}</div>
+
+  <section class="stats">
+    <div class="stat"><span class="number">{{products.length}}</span><span class="label">Products</span></div>
+    <div class="stat"><span class="number">{{stores.length}}</span><span class="label">Stores</span></div>
+    <div class="stat"><span class="number">{{warehouses.length}}</span><span class="label">Active warehouses</span></div>
+    <div class="stat"><span class="number">{{fulfillments.length}}</span><span class="label">Fulfillment links</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" ng-class="{active:activeTab==='overview'}" ng-click="setTab('overview')">Overview</button>
+      <button class="tab" ng-class="{active:activeTab==='locations'}" ng-click="setTab('locations')">Locations</button>
+      <button class="tab" ng-class="{active:activeTab==='warehouses'}" ng-click="setTab('warehouses')">Warehouses</button>
+      <button class="tab" ng-class="{active:activeTab==='products'}" ng-click="setTab('products')">Products</button>
+      <button class="tab" ng-class="{active:activeTab==='stores'}" ng-click="setTab('stores')">Stores</button>
+      <button class="tab" ng-class="{active:activeTab==='fulfillment'}" ng-click="setTab('fulfillment')">Fulfillment</button>
+      <button class="tab" ng-class="{active:activeTab==='help'}" ng-click="setTab('help')">Business Guide</button>
+      <button class="tab" ng-class="{active:activeTab==='roadmap'}" ng-click="setTab('roadmap')">Future Roadmap</button>
+    </div>
+    <button class="secondary" ng-click="refresh()" ng-disabled="loading">{{loading?'Refreshing…':'↻ Refresh data'}}</button>
+  </div>
+
+
+
+
+
+  <section ng-show="activeTab==='stores'">
+    <div class="panel">
+      <div class="form-title"><h2>{{storeForm.id?'Edit store':'Create store'}}</h2><span class="badge">POST / PUT / DELETE</span></div>
+      <p class="sub">Manage stores and their reported quantity of products in stock.</p>
+      <form ng-submit="saveStore()">
+        <div class="grid">
+          <div class="field"><label>Store name *</label><input required maxlength="40" ng-model="storeForm.name" placeholder="e.g. AMSTERDAM-CENTRUM"></div>
+          <div class="field"><label>Quantity of products in stock</label><input type="number" min="0" step="1" ng-model="storeForm.quantityProductsInStock"></div>
+        </div>
+        <div class="actions"><button type="submit">{{storeForm.id?'Save changes':'Create store'}}</button><button type="button" class="ghost" ng-if="storeForm.id" ng-click="cancelStoreEdit()">Cancel edit</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="toolbar"><div><h2>Stores</h2><p class="sub">Stores synchronized with the legacy store manager after commit.</p></div><input ng-model="search.stores" placeholder="Search stores…"></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Products in stock</th><th>Actions</th></tr></thead>
+        <tbody><tr ng-repeat="s in filtered(stores,search.stores,['name','id']) track by s.id">
+          <td>{{s.id}}</td><td><strong>{{s.name}}</strong></td><td>{{s.quantityProductsInStock}}</td>
+          <td><div class="actions"><button class="secondary" ng-click="editStore(s)">Edit</button><button class="danger" ng-click="deleteStore(s)">Delete</button></div></td>
+        </tr><tr ng-if="!stores.length"><td colspan="4" class="empty">No stores found.</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+  <footer>Fulfilment Management · Quarkus REST APIs · Data is loaded from the application backend</footer>
+</main>
+</body>
+</html>
